@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BET POISSON V4 | NEON ANALYTICS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --card: #0d0d15;
+            --neon: #00f2ff;
+            --green: #00ff88;
+            --yellow: #f4d03f;
+            --red: #ff3e3e;
+        }
+        body {
+            background-color: var(--bg);
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        .neon-border { border: 1px solid #1a1a2e; transition: 0.3s; }
+        .neon-border:hover { border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
+        input {
+            background: #161625 !important;
+            border: 1px solid #2d2d44 !important;
+            color: white !important;
+            text-align: center;
+        }
+        input:focus { border-color: var(--neon) !important; outline: none; }
+        .value-on { background: var(--green); color: #000; font-weight: bold; box-shadow: 0 0 10px var(--green); }
+        .value-off { background: #1f1f2e; color: #555; }
+        
+        /* Progress Circle */
+        .circle-svg { transform: rotate(-90deg); }
+        .circle-bg { fill: none; stroke: #1a1a2e; stroke-width: 5; }
+        .circle-bar { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s ease-in-out; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-10">
+            <h1 class="font-tech text-4xl md:text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-green-400">
+                BET POISSON V4
+            </h1>
+            <div class="h-1 w-32 bg-cyan-500 mx-auto mt-2 rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <div class="bg-[#0d0d15] p-6 rounded-xl neon-border">
+                <h3 class="font-tech text-cyan-400 text-sm mb-4 uppercase">Data Equipo Local</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <div><label class="text-[10px] text-gray-500 block mb-1">PARTIDOS</label><input type="number" id="lp" class="w-full p-2 rounded"></div>
+                    <div><label class="text-[10px] text-gray-500 block mb-1">G. ANOTADOS</label><input type="number" id="lg" class="w-full p-2 rounded"></div>
+                    <div><label class="text-[10px] text-gray-500 block mb-1">G. RECIBIDOS</label><input type="number" id="lr" class="w-full p-2 rounded"></div>
+                </div>
+            </div>
+            <div class="bg-[#0d0d15] p-6 rounded-xl neon-border">
+                <h3 class="font-tech text-cyan-400 text-sm mb-4 uppercase">Data Equipo Visitante</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <div><label class="text-[10px] text-gray-500 block mb-1">PARTIDOS</label><input type="number" id="vp" class="w-full p-2 rounded"></div>
+                    <div><label class="text-[10px] text-gray-500 block mb-1">G. ANOTADOS</label><input type="number" id="vg" class="w-full p-2 rounded"></div>
+                    <div><label class="text-[10px] text-gray-500 block mb-1">G. RECIBIDOS</label><input type="number" id="vr" class="w-full p-2 rounded"></div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="calculateAll()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-tech py-4 rounded-xl mb-10 transition-all shadow-lg shadow-cyan-900/20">
+            PROCESAR ALGORITMO POISSON
+        </button>
+
+        <h2 class="font-tech text-gray-500 text-xs mb-4 tracking-[0.3em] uppercase">Mercado Resultado Final</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10" id="grid1X2">
+            </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
+            <div>
+                <h2 class="font-tech text-gray-500 text-xs mb-4 tracking-[0.3em] uppercase">Mercado Over/Under 2.5</h2>
+                <div class="grid grid-cols-2 gap-4" id="gridGoals"></div>
+            </div>
+            <div>
+                <h2 class="font-tech text-gray-500 text-xs mb-4 tracking-[0.3em] uppercase">Ambos Marcan (BTTS)</h2>
+                <div class="grid grid-cols-2 gap-4" id="gridBTTS"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1 bg-black/40 p-6 rounded-xl border border-gray-800">
+                <h3 class="font-tech text-xs text-gray-500 mb-4 uppercase">Top 5 Marcadores</h3>
+                <div id="scoreList" class="space-y-2"></div>
+            </div>
+            <div class="lg:col-span-2 bg-gradient-to-br from-[#0d0d15] to-[#161625] p-6 rounded-xl border border-cyan-900/30">
+                <h3 class="font-tech text-cyan-400 text-xs mb-4 uppercase flex items-center">
+                    <span class="mr-2"></span> AI Predictor Suggestion
+                </h3>
+                <div id="aiAnalysis" class="text-gray-400 text-sm italic leading-relaxed">
+                    Ingresa los datos para generar el análisis de probabilidad y detectar valor en las cuotas...
+                </div>
+                <div id="valueAlerts" class="mt-4 flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const config = {
+            winL: { label: "Gana Local", color: "#00ff88", grid: "grid1X2" },
+            draw: { label: "Empate", color: "#f4d03f", grid: "grid1X2" },
+            winV: { label: "Gana Visita", color: "#ff3e3e", grid: "grid1X2" },
+            over: { label: "Over 2.5", color: "#00f2ff", grid: "gridGoals" },
+            under: { label: "Under 2.5", color: "#00f2ff", grid: "gridGoals" },
+            bttsY: { label: "BTTS Sí", color: "#00ff88", grid: "gridBTTS" },
+            bttsN: { label: "BTTS No", color: "#ff3e3e", grid: "gridBTTS" }
+        };
+
+        let results = {};
+
+        function init() {
+            Object.keys(config).forEach(id => {
+                const html = `
+                    <div class="bg-[#0d0d15] p-4 rounded-xl border border-gray-800 text-center">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">${config[id].label}</span>
+                        <div class="relative w-24 h-24 mx-auto my-4">
+                            <svg class="circle-svg w-full h-full" viewBox="0 0 100 100">
+                                <circle class="circle-bg" cx="50" cy="50" r="45"></circle>
+                                <circle id="bar-${id}" class="circle-bar" cx="50" cy="50" r="45" stroke="${config[id].color}" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center font-bold text-xl" id="pct-${id}">0%</div>
+                        </div>
+                        <div class="text-[10px] text-cyan-400 mb-2">Cuota Sug: <span id="sug-${id}">--</span></div>
+                        <input type="number" step="0.01" id="real-${id}" placeholder="Cuota Real" class="w-full p-1 rounded text-xs mb-2" oninput="checkValue('${id}')">
+                        <div id="val-${id}" class="text-[9px] py-1 rounded value-off uppercase font-bold">Sin Valor</div>
+                    </div>
+                `;
+                document.getElementById(config[id].grid).insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function factorial(n) { return n <= 1 ? 1 : n * factorial(n - 1); }
+        function poisson(k, lambda) { return (Math.exp(-lambda) * Math.pow(lambda, k)) / factorial(k); }
+
+        function calculateAll() {
+            const data = {
+                lp: parseFloat(document.getElementById('lp').value), lg: parseFloat(document.getElementById('lg').value), lr: parseFloat(document.getElementById('lr').value),
+                vp: parseFloat(document.getElementById('vp').value), vg: parseFloat(document.getElementById('vg').value), vr: parseFloat(document.getElementById('vr').value)
+            };
+
+            if (Object.values(data).some(isNaN)) return alert("Faltan datos estadísticos");
+
+            const lA = data.lg / data.lp, lD = data.lr / data.lp;
+            const vA = data.vg / data.vp, vD = data.vr / data.vp;
+
+            const lambdaL = (lA + vD) / 2;
+            const lambdaV = (vA + lD) / 2;
+
+            let pL = [], pV = [];
+            for(let i=0; i<=7; i++) { pL.push(poisson(i, lambdaL)); pV.push(poisson(i, lambdaV)); }
+
+            let probL = 0, probE = 0, probV = 0, over = 0, bttsY = 0, scores = [];
+
+            for(let i=0; i<=7; i++) {
+                for(let j=0; j<=7; j++) {
+                    let p = pL[i] * pV[j];
+                    if(i > j) probL += p; else if(i === j) probE += p; else probV += p;
+                    if(i + j > 2.5) over += p;
+                    if(i > 0 && j > 0) bttsY += p;
+                    scores.push({ s: `${i}-${j}`, p: p });
+                }
+            }
+
+            results = { winL: probL, draw: probE, winV: probV, over: over, under: 1-over, bttsY: bttsY, bttsN: 1-bttsY };
+            
+            Object.keys(results).forEach(id => {
+                const p = results[id];
+                document.getElementById(`bar-${id}`).style.strokeDashoffset = 283 - (283 * p);
+                document.getElementById(`pct-${id}`).innerText = (p*100).toFixed(0) + "%";
+                document.getElementById(`sug-${id}`).innerText = (1/p).toFixed(2);
+                checkValue(id);
+            });
+
+            // Scores
+            scores.sort((a,b) => b.p - a.p);
+            document.getElementById('scoreList').innerHTML = scores.slice(0,5).map(s => 
+                `<div class="flex justify-between text-sm border-b border-gray-800 pb-1"><span>${s.s}</span><span class="text-cyan-400 font-bold">${(s.p*100).toFixed(1)}%</span></div>`
+            ).join('');
+
+            // IA
+            const top = Object.entries(results).sort((a,b) => b[1] - a[1])[0];
+            document.getElementById('aiAnalysis').innerText = `El motor detecta una fuerza de ataque local de ${lambdaL.toFixed(2)} vs una defensa visitante de ${vD.toFixed(2)}. Escenario más probable: ${config[top[0]].label}.`;
+        }
+
+        function checkValue(id) {
+            if(!results[id]) return;
+            const real = parseFloat(document.getElementById(`real-${id}`).value);
+            const valBox = document.getElementById(`val-${id}`);
+            if(real && (results[id] * real) > 1.0) {
+                valBox.innerText = "Valor Detectado";
+                valBox.className = "text-[9px] py-1 rounded value-on uppercase font-bold";
+            } else {
+                valBox.innerText = "Sin Valor";
+                valBox.className = "text-[9px] py-1 rounded value-off uppercase font-bold";
+            }
+            updateValueAlerts();
+        }
+
+        function updateValueAlerts() {
+            const alerts = document.getElementById('valueAlerts');
+            alerts.innerHTML = "";
+            Object.keys(results).forEach(id => {
+                const real = parseFloat(document.getElementById(`real-${id}`).value);
+                if(real && (results[id] * real) > 1.0) {
+                    alerts.innerHTML += `<span class="bg-green-500/10 border border-green-500 text-green-500 text-[10px] px-2 py-1 rounded"> ${config[id].label}</span>`;
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
